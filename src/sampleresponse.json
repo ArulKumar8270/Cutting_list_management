@@ -1,0 +1,36 @@
+{
+  "id": "chatcmpl-BGindxtsjhiisPlFEc0glryHa6Cwa",
+  "object": "chat.completion",
+  "created": 1743325157,
+  "model": "gpt-4o-mini-2024-07-18",
+  "choices": [
+      {
+          "index": 0,
+          "message": {
+              "role": "assistant",
+              "content": "Based on the interior design diagram provided for boxes #1 to #5, here are the precise plywood cutting lists formatted in HTML tables for each box.\n\n### Box #1\n```html\n<table>\n  <tr><th>S NO</th><th>PART NAME</th><th>WIDTH</th><th>HEIGHT</th><th>QTY</th><th>THICKNESS</th></tr>\n  <tr><td>1</td><td>Top/Bottom</td><td>838</td><td>300</td><td>2</td><td>16</td></tr>\n  <tr><td>2</td><td>Left/Right Verticals</td><td>670</td><td>300</td><td>2</td><td>16</td></tr>\n  <tr><td>3</td><td>Center Vertical</td><td>650</td><td>300</td><td>1</td><td>16</td></tr>\n  <tr><td>4</td><td>Shelf</td><td>830</td><td>260</td><td>1</td><td>16</td></tr>\n  <tr><td>5</td><td>Backer Sheet</td><td>846</td><td>670</td><td>1</td><td>6</td></tr>\n</table>\n```\n\n### Box #2\n```html\n<table>\n  <tr><th>S NO</th><th>PART NAME</th><th>WIDTH</th><th>HEIGHT</th><th>QTY</th><th>THICKNESS</th></tr>\n  <tr><td>1</td><td>Top/Bottom</td><td>2986</td><td>300</td><td>2</td><td>16</td></tr>\n  <tr><td>2</td><td>Left/Right Verticals</td><td>670</td><td>300</td><td>2</td><td>16</td></tr>\n  <tr><td>3</td><td>Center Vertical</td><td>650</td><td>300</td><td>1</td><td>16</td></tr>\n  <tr><td>4</td><td>Shelf</td><td>2980</td><td>260</td><td>1</td><td>16</td></tr>\n  <tr><td>5</td><td>Backer Sheet</td><td>2994</td><td>670</td><td>1</td><td>6</td></tr>\n</table>\n```\n\n### Box #3\n```html\n<table>\n  <tr><th>S NO</th><th>PART NAME</th><th>WIDTH</th><th>HEIGHT</th><th>QTY</th><th>THICKNESS</th></tr>\n  <tr><td>1</td><td>Top/Bottom</td><td>844</td><td>300</td><td>2</td><td>16</td></tr>\n  <tr><td>2</td><td>Left/Right Verticals</td><td>670</td><td>300</td><td>2</td><td>16</td></tr>\n  <tr><td>3</td><td>Center Vertical</td><td>650</td><td>300</td><td>1</td><td>16</td></tr>\n  <tr><td>4</td><td>Shelf</td><td>824</td><td>260</td><td>1</td><td>16</td></tr>\n  <tr><td>5</td><td>Backer Sheet</td><td>852</td><td>670</td><td>1</td><td>6</td></tr>\n</table>\n```\n\n### Box #4\n```html\n<table>\n  <tr><th>S NO</th><th>PART NAME</th><th>WIDTH</th><th>HEIGHT</th><th>QTY</th><th>THICKNESS</th></tr>\n  <tr><td>1</td><td>Top/Bottom</td><td>946</td><td>300</td><td>2</td><td>16</td></tr>\n  <tr><td>2</td><td>Left/Right Verticals</td><td>670</td><td>300</td><td>2</td><td>16</td></tr>\n  <tr><td>3</td><td>Center Vertical</td><td>650</td><td>300</td><td>1</td><td>16</td></tr>\n  <tr><td>4</td><td>Shelf</td><td>940</td><td>260</td><td>1</td><td>16</td></tr>\n  <tr><td>5</td><td>Backer Sheet</td><td>954</td><td>670</td><td>1</td><td>6</td></tr>\n</table>\n```\n\n### Box #5\n```html\n<table>\n  <tr><th>S NO</th><th>PART NAME</th><th>WIDTH</th><th>HEIGHT</th><th>QTY</th><th>THICKNESS</th></tr>\n  <tr><td>1</td><td>Top/Bottom</td><td>596</td><td>300</td><td>2</td><td>16</td></tr>\n  <tr><td>2</td><td>Left/Right Verticals</td><td>670</td><td>300</td><td>2</td><td>16</td></tr>\n  <tr><td>3</td><td>Center Vertical</td><td>650</td><td>300</td><td>1</td><td>16</td></tr>\n  <tr><td>4</td><td>Shelf</td><td>590</td><td>260</td><td>1</td><td>16</td></tr>\n  <tr><td>5</td><td>Backer Sheet</td><td>604</td><td>670</td><td>1</td><td>6</td></tr>\n</table>\n```\n\nEach of these tables details the plywood cutting list for one box, following the specific formulas and criteria provided. Please make sure to adjust values where necessary based on specific measurements from your design.",
+              "refusal": null,
+              "annotations": []
+          },
+          "logprobs": null,
+          "finish_reason": "stop"
+      }
+  ],
+  "usage": {
+      "prompt_tokens": 37337,
+      "completion_tokens": 1471,
+      "total_tokens": 38808,
+      "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+      }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_86d0290411"
+}

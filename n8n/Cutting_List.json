@@ -1,0 +1,250 @@
+{
+  "name": "Cutting List",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// The binary data is directly available on the input item. \n// We access the first item, then its 'binary' property, which contains the data for the 'Image_' property. \nconst binaryBuffer = items[0].binary.Image_; \nconsole.log(binaryBuffer,\"binary_buffer\")\n// Check if the binary data was successfully retrieved. \nif (!binaryBuffer) { \n  throw new Error(\"Could not retrieve binary data for property 'Image_'. Please verify the property name in the 'Binary' tab of the input.\"); \n} \n\n// 1. Convert the binary Buffer to a Base64 string. \nconst base64String = binaryBuffer.data; \n\n// 2. Get the mime type from the JSON metadata. \nconst mimeType = binaryBuffer.mimeType; \n\n// 3. Manually build the final JSON structure for the API.\nconst finalJson = {\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"inline_data\": {\n            \"mime_type\": mimeType,\n            \"data\": base64String // The correctly encoded image data.\n          }\n        },\n        {\n          \"text\": `Objective:\nGenerate a comprehensive cutting list for all cabinet and furniture components depicted in the provided image. The output MUST strictly adhere to the column headers and format of the example Excel sheet provided, without exception.\n\nInput Image Description:\nThe image displays a detailed architectural or furniture plan view, featuring various cabinet modules, their external dimensions, and labels (e.g., 'SINK STORAGE', 'OIL PULL OUT', 'BLIND CORNER', 'WINDOW', 'WALL TILE'). Numerical dimensions are explicitly marked with lines and values in millimeters (mm).\n\nTask Instructions:\n\n1. Identify All Cabinet Modules/Sections: Locate and differentiate all distinct furniture units or sections presented in the diagram. Assign a 'Module' number and its overall external width for clear identification (e.g., 'Module 1 (800mm)'). If the image already labels modules, use those.\n2. Deconstruct Each Module into Individual Parts: For every identified module, break it down into its fundamental constituent panels and components. Typical components include:\n    *   Top Panel / Bottom Panel (often combined as 'Top/Bottom' if internal dimensions are shared)\n    *   Vertical Sides (Left, Right)\n    *   Back Panel\n    *   Doors / Fronts (including inset doors and drawer fronts)\n    *   Shelves (if visible or implied)\n    *   Drawer Box Components (Sides, Front, Back, Bottom - if applicable and dimensions are inferable)\n3. Extract Dimensions: For each identified part, accurately read and extract the following dimensions directly from the diagram or derive them based on standard construction:\n    *   Width (W): The horizontal measurement of the individual part.\n    *   Height (H): The vertical measurement of the individual part.\n    *   Thickness:\n        *   Assume 18 mm for all structural panels (Top/Bottom, Vertical Sides, Doors, Drawer Fronts, Shelves).\n        *   Assume 6 mm for all Back Panels and Drawer Box Bottoms.\n        *   If the image explicitly states a different thickness, use that value.\n4. Determine Quantity: Count the number of identical pieces required for each specific part within the overall layout.\n5. Add Notes: Provide a brief, descriptive note for each part, similar to the 'Notes' column in the example (e.g., '2 Top & bottom panels (internal)', '2 Left & right vertical panels', '1 Back panel (6mm)', '1 Inset door, single leaf'). This should clarify the part's role and quantity.\n\nOutput Format (Strict Adherence Required):\n\nPresent the generated cutting list in a tabular format with the following exact column headers and order. Do not deviate from this structure.\n\n| Part | Width (W) | Height (H) | Thickness | Qty | Notes |\n| :--- | :-------- | :--------- | :-------- | :-- | :---- |\n| Module X (XXXmm) - Top/Bottom | XXX       | YYY        | 18 mm     | Z   | [Descriptive Note] |\n| Module X (XXXmm) - Vertical sides | XXX       | YYY        | 18 mm     | Z   | [Descriptive Note] |\n| Module X (XXXmm) - Back panel | XXX       | YYY        | 6 mm      | Z   | [Descriptive Note] |\n| Module X (XXXmm) - Door (Inset) | XXX       | YYY        | 18 mm     | Z   | [Descriptive Note] |\n| *... (continue for all parts of all modules, maintaining this structure)* | | | | | |\n\nKey Considerations for Accurate Extraction:\n\n*   Precision: Use the exact numerical values shown in the diagram for Width and Height.\n*   Units: All dimensions are in millimeters (mm).\n*   Contextual Understanding: Interpret common cabinet construction practices. For instance, if an overall module width is 800mm, internal panels might be 800 - (2 * 18mm side thickness) = 764mm. Apply such deductions logically.\n*   Missing Dimensions: If a dimension for a standard part is truly un-derivable, flag it or use the closest logical estimate based on surrounding dimensions and standard construction.\n*   Module Naming: Ensure the 'Part' column starts with 'Module X (YYYmm)' where X is the module number and YYY is its overall external width, followed by the specific part name (e.g., 'Top/Bottom', 'Vertical sides', 'Back panel', 'Door (Inset)').\n\nSample Cutting List:\n\n| Part | Width (W) | Height (H) | Thickness | Qty | Notes |\n| :--- | :-------- | :--------- | :-------- | :-- | :---- |\n| Module 1 (800mm) - Top/Bottom | 764 mm | 600 mm | 18 mm | 2 | 2 Top & bottom panels (internal) |\n| Module 1 (800mm) - Vertical sides | 600 mm | 615 mm | 18 mm | 2 | 2 Left & right vertical panels |\n| Module 1 (800mm) - Back panel | 800 mm | 615 mm | 6 mm | 1 | 1 Back panel (6mm) |\n| Module 1 (800mm) - Door (Inset) | 794 mm | 609 mm | 18 mm | 1 | 1 Inset door, single leaf |\n| Module 2 (350mm) - Top/Bottom | 314 mm | 600 mm | 18 mm | 2 | 2 Top & bottom panels (internal) |`\n        }\n      ]\n    }\n  ]\n};\n\n// Return the newly constructed JSON object. The binary data is no longer needed.\nreturn [{\n  json: finalJson\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        320
+      ],
+      "id": "3a01cdc0-fd11-46ec-8677-f76348be8400",
+      "name": "Prepare API Payload"
+    },
+    {
+      "parameters": {
+        "formTitle": "Get Cutting List Details",
+        "formDescription": "Get Cutting List Details",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Image ",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        320
+      ],
+      "id": "0dea4629-6c78-4cef-a908-e805a407a209",
+      "name": "Webhook",
+      "webhookId": "08754b29-6130-4570-aae5-346b696534e2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        760,
+        320
+      ],
+      "id": "14a69419-581f-4334-9d0f-c7d92ab200b5",
+      "name": "Get Cutting List Values",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "8GPeZKoTW4uGEhlL",
+          "name": "Gemini API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the output from the previous HTTP Request node.\n\n\n// Extract the text content containing the markdown table.\nconst textContent = items[0].json.candidates[0].content.parts[0].text;\n\n// Isolate the markdown table from the rest of the text.\n// This regex finds the table starting from its header row.\nconst tableRegex = /(\\| Part \\|[\\s\\S]*)/;\nconst match = textContent.match(tableRegex);\n\nif (!match) {\n  throw new Error(\"Could not find a markdown table in the input text.\");\n}\n\nconst tableString = match[1];\n\n// Split the table into individual lines.\nconst lines = tableString.trim().split('\\n');\n\n// The first line is the header. Extract column names.\n// We clean them up by removing spaces and the surrounding pipes.\nconst headers = lines[0]\n  .split('|')\n  .slice(1, -1) // Remove the first and last empty elements from split\n  .map(h => h.trim());\n\n// Find the index of a key column that should always have data for a valid part.\n// 'Width (W)' is a good candidate.\nconst keyColumnIndex = headers.indexOf('Width (W)');\n\nconst jsonData = [];\n\n// Process each line of the table, skipping the header and separator lines.\nfor (let i = 2; i < lines.length; i++) {\n  const line = lines[i];\n\n  // Split the row into cells\n  const cells = line\n    .split('|')\n    .slice(1, -1) // Again, remove empty elements\n    .map(c => c.trim());\n\n  // Ensure the row has the correct number of cells\n  if (cells.length !== headers.length) {\n    continue;\n  }\n  \n  // *** NEW LOGIC TO FILTER OUT HEADER ROWS ***\n  // A valid data row must have a value in a key column like 'Width (W)'.\n  // If that cell is empty, we assume it's a category header and skip it.\n  if (keyColumnIndex === -1 || !cells[keyColumnIndex]) {\n    continue; // Skip this line\n  }\n  \n  const rowObject = {};\n  for (let j = 0; j < headers.length; j++) {\n    const header = headers[j];\n    // Also, let's remove the markdown bold characters (**) from the 'Part' name\n    const cellValue = headers[j] === 'Part' ? cells[j].replace(/\\*\\*/g, '') : cells[j];\n    rowObject[header] = cellValue;\n  }\n  \n  jsonData.push(rowObject);\n}\n\n// Return the cleaned array of JSON objects, now without the empty header rows.\nreturn jsonData;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        320
+      ],
+      "id": "8c6e31e0-9bab-4323-a082-2aa429e57ed3",
+      "name": "Code"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        640,
+        20
+      ],
+      "id": "22d5e697-9ea5-4ea9-820d-7627a343ad01",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1140,
+        320
+      ],
+      "id": "1423686a-97e1-4875-8804-223bece76e2d",
+      "name": "Convert to File"
+    }
+  ],
+  "pinData": {
+    "Get Cutting List Values": [
+      {
+        "json": {
+          "candidates": [
+            {
+              "content": {
+                "parts": [
+                  {
+                    "text": "Here is the comprehensive cutting list for all cabinet and furniture components depicted in the provided image, adhering strictly to the specified format and column headers.\n\n**Assumptions Made:**\n*   All structural panels (sides, top, bottom, shelves, doors, drawer fronts, skirting) are 18 mm thick.\n*   All back panels and drawer bottoms are 6 mm thick.\n*   Base cabinet depth is 600 mm.\n*   Wall cabinet depth is 300 mm.\n*   For inset doors/drawer fronts, a 3 mm gap (total) is applied to both width and height from the internal cabinet opening dimensions for clearance.\n*   Module identification and widths are based on explicit dimension lines and labels.\n\n| Part | Width (W) | Height (H) | Thickness | Qty | Notes |\n| :--- | :-------- | :--------- | :-------- | :-- | :---- |\n| **Module 0 (50mm) - Left Filler Panel** | | | | | |\n| Left Filler Panel | 600 mm | 615 mm | 18 mm | 1 | Full depth end panel to finish run (base cabinet height) |\n| **Module 1 (800mm) - SINK STORAGE** | | | | | |\n| Module 1 (800mm) - Top/Bottom | 764 mm | 600 mm | 18 mm | 2 | 2 Top & bottom panels (internal width = 800 - 2*18) |\n| Module 1 (800mm) - Vertical sides | 600 mm | 615 mm | 18 mm | 2 | 2 Left & right vertical panels |\n| Module 1 (800mm) - Back panel | 800 mm | 615 mm | 6 mm | 1 | 1 Back panel (6mm) |\n| Module 1 (800mm) - Door (Inset) | 761 mm | 612 mm | 18 mm | 1 | 1 Inset door, single leaf (internal 764W x 615H minus 3mm gap) |\n| **Module 2 (350mm) - Drawer Unit** | | | | | |\n| Module 2 (350mm) - Top/Bottom | 314 mm | 600 mm | 18 mm | 2 | 2 Top & bottom panels (internal width = 350 - 2*18) |\n| Module 2 (350mm) - Vertical sides | 600 mm | 615 mm | 18 mm | 2 | 2 Left & right vertical panels |\n| Module 2 (350mm) - Back panel | 350 mm | 615 mm | 6 mm | 1 | 1 Back panel (6mm) |\n| Module 2 (350mm) - Drawer Front (Top) | 311 mm | 278 mm | 18 mm | 1 | 1 Inset drawer front (internal 314W minus 3mm gap) |\n| Module 2 (350mm) - Drawer Front (Bottom) | 311 mm | 283 mm | 18 mm | 1 | 1 Inset drawer front (internal 314W minus 3mm gap) |\n| **Module 3 (250mm) - OIL PULL OUT** | | | | | |\n| Module 3 (250mm) - Top/Bottom | 214 mm | 600 mm | 18 mm | 2 | 2 Top & bottom panels (internal width = 250 - 2*18) |\n| Module 3 (250mm) - Vertical sides | 600 mm | 615 mm | 18 mm | 2 | 2 Left & right vertical panels |\n| Module 3 (250mm) - Back panel | 250 mm | 615 mm | 6 mm | 1 | 1 Back panel (6mm) |\n| Module 3 (250mm) - Door (Inset) | 211 mm | 612 mm | 18 mm | 1 | 1 Inset door, single leaf (internal 214W x 615H minus 3mm gap) |\n| **Module 4 (1070mm) - BLIND CORNER** | | | | | |\n| Module 4 (1070mm) - Top/Bottom Carcass | 1034 mm | 600 mm | 18 mm | 2 | 2 Top & bottom panels (for effective 1070mm W, may require custom cuts) |\n| Module 4 (1070mm) - Vertical Sides | 600 mm | 615 mm | 18 mm | 2 | 2 Vertical side panels (one internal, one end panel) |\n| Module 4 (1070mm) - Back panel | 1070 mm | 615 mm | 6 mm | 1 | 1 Back panel (6mm, for effective 1070mm W) |\n| Module 4 (1070mm) - Door (Inset) | 472 mm | 612 mm | 18 mm | 1 | 1 Inset door (visible front width 475mm minus 3mm gap) |\n| Module 4 (1070mm) - Blind Filler Panel | 595 mm | 612 mm | 18 mm | 1 | 1 Inset blind filler panel (fixed, matches door height minus 3mm gap) |\n| **Module 5 (1450mm) - Wall Cabinet (Left)** | | | | | |\n| Module 5 (1450mm) - Top/Bottom | 1414 mm | 300 mm | 18 mm | 2 | 2 Top & bottom panels (internal width = 1450 - 2*18) |\n| Module 5 (1450mm) - Vertical sides | 300 mm | 600 mm | 18 mm | 2 | 2 Left & right vertical panels |\n| Module 5 (1450mm) - Back panel | 1450 mm | 600 mm | 6 mm | 1 | 1 Back panel (6mm) |\n| Module 5 (1450mm) - Door (Inset) | 705.5 mm | 597 mm | 18 mm | 2 | 2 Inset doors (internal 1414W x 600H minus 3mm gap, divided by 2) |\n| **Module 6 (300mm) - Wall Cabinet (Right)** | | | | | |\n| Module 6 (300mm) - Top/Bottom | 264 mm | 300 mm | 18 mm | 2 | 2 Top & bottom panels (internal width = 300 - 2*18) |\n| Module 6 (300mm) - Vertical sides | 300 mm | 600 mm | 18 mm | 2 | 2 Left & right vertical panels |\n| Module 6 (300mm) - Back panel | 300 mm | 600 mm | 6 mm | 1 | 1 Back panel (6mm) |\n| Module 6 (300mm) - Door (Inset) | 261 mm | 597 mm | 18 mm | 1 | 1 Inset door, single leaf (internal 264W x 600H minus 3mm gap) |\n| **Skirting** | | | | | |\n| Skirting (Front) | 1925 mm | 110 mm | 18 mm | 1 | Front skirting board for visible base cabinets (50+800+350+250+475) |"
+                  }
+                ],
+                "role": "model"
+              },
+              "finishReason": "STOP",
+              "index": 0
+            }
+          ],
+          "usageMetadata": {
+            "promptTokenCount": 1501,
+            "candidatesTokenCount": 1860,
+            "totalTokenCount": 16238,
+            "promptTokensDetails": [
+              {
+                "modality": "TEXT",
+                "tokenCount": 1243
+              },
+              {
+                "modality": "IMAGE",
+                "tokenCount": 258
+              }
+            ],
+            "thoughtsTokenCount": 12877
+          },
+          "modelVersion": "gemini-2.5-flash",
+          "responseId": "s-6xaMTbD_WKqtsP7qmW0QI"
+        }
+      }
+    ],
+    "When clicking ‘Test workflow’": [
+      {
+        "json": {
+          "candidates": [
+            {
+              "content": {
+                "parts": [
+                  {
+                    "text": "Here is the comprehensive cutting list for all cabinet and furniture components depicted in the provided image, adhering strictly to the specified format and column headers.\n\n**Assumptions Made:**\n*   All structural panels (sides, top, bottom, shelves, doors, drawer fronts, skirting) are 18 mm thick.\n*   All back panels and drawer bottoms are 6 mm thick.\n*   Base cabinet depth is 600 mm.\n*   Wall cabinet depth is 300 mm.\n*   For inset doors/drawer fronts, a 3 mm gap (total) is applied to both width and height from the internal cabinet opening dimensions for clearance.\n*   Module identification and widths are based on explicit dimension lines and labels.\n\n| Part | Width (W) | Height (H) | Thickness | Qty | Notes |\n| :--- | :-------- | :--------- | :-------- | :-- | :---- |\n| **Module 0 (50mm) - Left Filler Panel** | | | | | |\n| Left Filler Panel | 600 mm | 615 mm | 18 mm | 1 | Full depth end panel to finish run (base cabinet height) |\n| **Module 1 (800mm) - SINK STORAGE** | | | | | |\n| Module 1 (800mm) - Top/Bottom | 764 mm | 600 mm | 18 mm | 2 | 2 Top & bottom panels (internal width = 800 - 2*18) |\n| Module 1 (800mm) - Vertical sides | 600 mm | 615 mm | 18 mm | 2 | 2 Left & right vertical panels |\n| Module 1 (800mm) - Back panel | 800 mm | 615 mm | 6 mm | 1 | 1 Back panel (6mm) |\n| Module 1 (800mm) - Door (Inset) | 761 mm | 612 mm | 18 mm | 1 | 1 Inset door, single leaf (internal 764W x 615H minus 3mm gap) |\n| **Module 2 (350mm) - Drawer Unit** | | | | | |\n| Module 2 (350mm) - Top/Bottom | 314 mm | 600 mm | 18 mm | 2 | 2 Top & bottom panels (internal width = 350 - 2*18) |\n| Module 2 (350mm) - Vertical sides | 600 mm | 615 mm | 18 mm | 2 | 2 Left & right vertical panels |\n| Module 2 (350mm) - Back panel | 350 mm | 615 mm | 6 mm | 1 | 1 Back panel (6mm) |\n| Module 2 (350mm) - Drawer Front (Top) | 311 mm | 278 mm | 18 mm | 1 | 1 Inset drawer front (internal 314W minus 3mm gap) |\n| Module 2 (350mm) - Drawer Front (Bottom) | 311 mm | 283 mm | 18 mm | 1 | 1 Inset drawer front (internal 314W minus 3mm gap) |\n| **Module 3 (250mm) - OIL PULL OUT** | | | | | |\n| Module 3 (250mm) - Top/Bottom | 214 mm | 600 mm | 18 mm | 2 | 2 Top & bottom panels (internal width = 250 - 2*18) |\n| Module 3 (250mm) - Vertical sides | 600 mm | 615 mm | 18 mm | 2 | 2 Left & right vertical panels |\n| Module 3 (250mm) - Back panel | 250 mm | 615 mm | 6 mm | 1 | 1 Back panel (6mm) |\n| Module 3 (250mm) - Door (Inset) | 211 mm | 612 mm | 18 mm | 1 | 1 Inset door, single leaf (internal 214W x 615H minus 3mm gap) |\n| **Module 4 (1070mm) - BLIND CORNER** | | | | | |\n| Module 4 (1070mm) - Top/Bottom Carcass | 1034 mm | 600 mm | 18 mm | 2 | 2 Top & bottom panels (for effective 1070mm W, may require custom cuts) |\n| Module 4 (1070mm) - Vertical Sides | 600 mm | 615 mm | 18 mm | 2 | 2 Vertical side panels (one internal, one end panel) |\n| Module 4 (1070mm) - Back panel | 1070 mm | 615 mm | 6 mm | 1 | 1 Back panel (6mm, for effective 1070mm W) |\n| Module 4 (1070mm) - Door (Inset) | 472 mm | 612 mm | 18 mm | 1 | 1 Inset door (visible front width 475mm minus 3mm gap) |\n| Module 4 (1070mm) - Blind Filler Panel | 595 mm | 612 mm | 18 mm | 1 | 1 Inset blind filler panel (fixed, matches door height minus 3mm gap) |\n| **Module 5 (1450mm) - Wall Cabinet (Left)** | | | | | |\n| Module 5 (1450mm) - Top/Bottom | 1414 mm | 300 mm | 18 mm | 2 | 2 Top & bottom panels (internal width = 1450 - 2*18) |\n| Module 5 (1450mm) - Vertical sides | 300 mm | 600 mm | 18 mm | 2 | 2 Left & right vertical panels |\n| Module 5 (1450mm) - Back panel | 1450 mm | 600 mm | 6 mm | 1 | 1 Back panel (6mm) |\n| Module 5 (1450mm) - Door (Inset) | 705.5 mm | 597 mm | 18 mm | 2 | 2 Inset doors (internal 1414W x 600H minus 3mm gap, divided by 2) |\n| **Module 6 (300mm) - Wall Cabinet (Right)** | | | | | |\n| Module 6 (300mm) - Top/Bottom | 264 mm | 300 mm | 18 mm | 2 | 2 Top & bottom panels (internal width = 300 - 2*18) |\n| Module 6 (300mm) - Vertical sides | 300 mm | 600 mm | 18 mm | 2 | 2 Left & right vertical panels |\n| Module 6 (300mm) - Back panel | 300 mm | 600 mm | 6 mm | 1 | 1 Back panel (6mm) |\n| Module 6 (300mm) - Door (Inset) | 261 mm | 597 mm | 18 mm | 1 | 1 Inset door, single leaf (internal 264W x 600H minus 3mm gap) |\n| **Skirting** | | | | | |\n| Skirting (Front) | 1925 mm | 110 mm | 18 mm | 1 | Front skirting board for visible base cabinets (50+800+350+250+475) |"
+                  }
+                ],
+                "role": "model"
+              },
+              "finishReason": "STOP",
+              "index": 0
+            }
+          ],
+          "usageMetadata": {
+            "promptTokenCount": 1501,
+            "candidatesTokenCount": 1860,
+            "totalTokenCount": 16238,
+            "promptTokensDetails": [
+              {
+                "modality": "TEXT",
+                "tokenCount": 1243
+              },
+              {
+                "modality": "IMAGE",
+                "tokenCount": 258
+              }
+            ],
+            "thoughtsTokenCount": 12877
+          },
+          "modelVersion": "gemini-2.5-flash",
+          "responseId": "s-6xaMTbD_WKqtsP7qmW0QI"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Prepare API Payload": {
+      "main": [
+        [
+          {
+            "node": "Get Cutting List Values",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare API Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Cutting List Values": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Test workflow’": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "627d580b-cbb0-4850-8754-43f2250399b1",
+  "meta": {
+    "instanceId": "235053518bf9031a263747520a70e8a017a1f969482c9a8f3bfed484de40f70f"
+  },
+  "id": "ugNcjgrlCMOsPqiQ",
+  "tags": []
+}
